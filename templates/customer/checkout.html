@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Checkout — SWDMS{% endblock %}
+{% block page_title %}Checkout{% endblock %}
+
+{% block content %}
+{% if not cart_items %}
+    <div class="card">
+        <p class="text-muted">Your cart is empty. <a href="{{ url_for('customer_products') }}">Browse products</a>.</p>
+    </div>
+{% else %}
+    <div class="card">
+        <h2>Cart</h2>
+        <div class="table-wrap">
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Size / Color</th>
+                        <th>Unit Price</th>
+                        <th>Qty</th>
+                        <th>Subtotal</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                    <tr>
+                        <td>{{ item.product['name'] }}</td>
+                        <td class="text-muted">{{ item.product['size'] }} / {{ item.product['color'] }}</td>
+                        <td>&#8362;{{ '%.2f' % item.product['price'] }}</td>
+                        <td>{{ item.qty }}</td>
+                        <td><strong>&#8362;{{ '%.2f' % item.subtotal }}</strong></td>
+                        <td>
+                            <form method="POST" action="{{ url_for('customer_remove_from_cart') }}" class="inline-form">
+                                <input type="hidden" name="product_id" value="{{ item.product['id'] }}">
+                                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="cart-total">Total: &#8362;{{ '%.2f' % total }}</div>
+    </div>
+
+    <div class="card">
+        <h2>Shipping Details</h2>
+        <form method="POST" action="{{ url_for('customer_checkout') }}">
+            <div class="form-group">
+                <label for="addr">Shipping Address</label>
+                <textarea id="addr" name="shipping_address" rows="3" required
+                          placeholder="Street, City, Zip"></textarea>
+            </div>
+            <button type="submit" class="btn btn-success">Place Order</button>
+        </form>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}My Orders — SWDMS{% endblock %}
+{% block page_title %}My Orders{% endblock %}
+
+{% block content %}
+{% if not orders %}
+    <div class="card">
+        <p class="text-muted">You haven't placed any orders yet. <a href="{{ url_for('customer_products') }}">Start shopping</a>.</p>
+    </div>
+{% else %}
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Ship to</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in orders %}
+                    <tr>
+                        <td><strong>#{{ o['id'] }}</strong></td>
+                        <td class="text-muted">{{ o['created_at'][:10] }}</td>
+                        <td>{{ o['item_count'] }} item(s)</td>
+                        <td>&#8362;{{ '%.2f' % o['total_amount'] }}</td>
+                        <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                            {{ o['shipping_address'] }}
+                        </td>
+                        <td>{{ o['status'] | badge | safe }}</td>
+                        <td>{{ o['payment_status'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

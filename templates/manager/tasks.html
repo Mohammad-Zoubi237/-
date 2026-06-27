@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Pick Tasks — SWDMS{% endblock %}
+{% block page_title %}Pick Tasks{% endblock %}
+
+{% block content %}
+<div class="card">
+    {% if not tasks %}
+        <p class="text-muted">No pick tasks yet.</p>
+    {% else %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Task #</th>
+                        <th>Order #</th>
+                        <th>Created</th>
+                        <th>Items</th>
+                        <th>Status</th>
+                        <th>Worker</th>
+                        <th>Assign Worker</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in tasks %}
+                    <tr>
+                        <td><strong>#{{ t['id'] }}</strong></td>
+                        <td>#{{ t['order_id'] }}</td>
+                        <td class="text-muted">{{ t['created_at'][:10] }}</td>
+                        <td>{{ t['item_count'] }}</td>
+                        <td>{{ t['status'] | badge | safe }}</td>
+                        <td>{{ t['worker_name'] or '—' }}</td>
+                        <td>
+                            {% if t['status'] in ('Pending', 'Assigned') %}
+                            <form method="POST"
+                                  action="{{ url_for('manager_assign_task', task_id=t['id']) }}"
+                                  style="display:inline-flex;gap:4px;">
+                                <select name="worker_id"
+                                        style="padding:4px 6px;border:1px solid #d1d5db;border-radius:5px;font-size:0.75rem;">
+                                    <option value="">Select worker</option>
+                                    {% for w in workers %}
+                                        <option value="{{ w['id'] }}"
+                                                {{ 'selected' if t['worker_id'] == w['id'] else '' }}>
+                                            {{ w['name'] }} ({{ w['active'] }} active)
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                <button class="btn btn-primary btn-sm">Assign</button>
+                            </form>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

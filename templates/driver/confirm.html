@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Confirm Delivery — SWDMS{% endblock %}
+{% block page_title %}Confirm Delivery{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:18px;">
+    <a href="{{ url_for('driver_deliveries') }}" class="btn btn-secondary btn-sm">&larr; Back</a>
+</div>
+
+<div class="card" style="max-width:480px;">
+    <h2>Shipment #{{ shipment['id'] }}</h2>
+    <p style="font-size:0.85rem;color:#6b7280;margin-bottom:20px;">
+        Scan the tracking barcode on the package to confirm delivery.
+        Expected: <strong style="font-family:monospace;">{{ shipment['tracking_number'] }}</strong>
+    </p>
+    <form method="POST"
+          action="{{ url_for('driver_confirm', shipment_id=shipment['id']) }}">
+        <div class="form-group">
+            <label>Tracking Barcode</label>
+            <input type="text" name="barcode" autofocus autocomplete="off" required
+                   placeholder="Scan or type tracking number...">
+        </div>
+        <button type="submit" class="btn btn-success">Confirm Delivery</button>
+    </form>
+</div>
+{% endblock %}

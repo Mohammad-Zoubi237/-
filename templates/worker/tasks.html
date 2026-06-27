@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}My Tasks — SWDMS{% endblock %}
+{% block page_title %}My Tasks{% endblock %}
+
+{% block content %}
+{% if not tasks %}
+    <div class="card">
+        <p class="text-muted">No tasks assigned to you yet.</p>
+    </div>
+{% else %}
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Task #</th>
+                        <th>Order #</th>
+                        <th>Items</th>
+                        <th>Assigned</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in tasks %}
+                    <tr>
+                        <td><strong>#{{ t['id'] }}</strong></td>
+                        <td>#{{ t['order_id'] }}</td>
+                        <td>{{ t['item_count'] }}</td>
+                        <td class="text-muted">{{ t['assigned_at'][:10] if t['assigned_at'] else '—' }}</td>
+                        <td>{{ t['status'] | badge | safe }}</td>
+                        <td>
+                            {% if t['status'] in ('Assigned', 'In Progress') %}
+                                <a href="{{ url_for('worker_scan', task_id=t['id']) }}"
+                                   class="btn btn-primary btn-sm">Scan Items</a>
+                            {% elif t['status'] == 'Completed' %}
+                                <span style="color:#059669;font-size:0.8rem;">&#10003; Done</span>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

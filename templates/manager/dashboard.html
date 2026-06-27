@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — SWDMS{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="num">{{ stats.pending_orders }}</div>
+        <div class="label">Pending Orders</div>
+    </div>
+    <div class="stat-card">
+        <div class="num">{{ stats.active_tasks }}</div>
+        <div class="label">Active Pick Tasks</div>
+    </div>
+    <div class="stat-card">
+        <div class="num">{{ stats.pending_shipments }}</div>
+        <div class="label">Pending Shipments</div>
+    </div>
+    <div class="stat-card">
+        <div class="num">{{ stats.total_products }}</div>
+        <div class="label">Product SKUs</div>
+    </div>
+    <div class="stat-card {% if stats.low_stock > 0 %}warn{% endif %}">
+        <div class="num">{{ stats.low_stock }}</div>
+        <div class="label">Low Stock Items</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Recent Orders</h2>
+    {% if not recent %}
+        <p class="text-muted">No orders yet.</p>
+    {% else %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in recent %}
+                    <tr>
+                        <td><strong>#{{ o['id'] }}</strong></td>
+                        <td>{{ o['customer_name'] }}</td>
+                        <td class="text-muted">{{ o['created_at'][:10] }}</td>
+                        <td>&#8362;{{ '%.2f' % o['total_amount'] }}</td>
+                        <td>{{ o['status'] | badge | safe }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-8">
+            <a href="{{ url_for('manager_orders') }}" class="btn btn-outline btn-sm">View all orders &rarr;</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

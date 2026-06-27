@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SWDMS{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <h2>SWDMS</h2>
+        <div class="user-name">{{ session.name }}</div>
+        <div class="user-role">{{ session.role }}</div>
+    </div>
+    <nav class="sidebar-nav">
+        {% if session.role == 'customer' %}
+            <a href="{{ url_for('customer_products') }}"
+               class="{{ 'active' if request.endpoint == 'customer_products' else '' }}">
+                <span class="nav-icon">&#128717;</span> Browse Products
+            </a>
+            <a href="{{ url_for('customer_checkout') }}"
+               class="{{ 'active' if request.endpoint == 'customer_checkout' else '' }}">
+                <span class="nav-icon">&#128722;</span> Cart
+                {% set cart = session.get('cart', {}) %}
+                {% if cart %}
+                    <span class="cart-pill">{{ cart | length }}</span>
+                {% endif %}
+            </a>
+            <a href="{{ url_for('customer_orders') }}"
+               class="{{ 'active' if request.endpoint == 'customer_orders' else '' }}">
+                <span class="nav-icon">&#128230;</span> My Orders
+            </a>
+        {% elif session.role == 'manager' %}
+            <a href="{{ url_for('manager_dashboard') }}"
+               class="{{ 'active' if request.endpoint == 'manager_dashboard' else '' }}">
+                <span class="nav-icon">&#128202;</span> Dashboard
+            </a>
+            <a href="{{ url_for('manager_orders') }}"
+               class="{{ 'active' if request.endpoint == 'manager_orders' else '' }}">
+                <span class="nav-icon">&#128203;</span> Orders
+            </a>
+            <a href="{{ url_for('manager_tasks') }}"
+               class="{{ 'active' if request.endpoint == 'manager_tasks' else '' }}">
+                <span class="nav-icon">&#9989;</span> Pick Tasks
+            </a>
+            <a href="{{ url_for('manager_deliveries') }}"
+               class="{{ 'active' if request.endpoint == 'manager_deliveries' else '' }}">
+                <span class="nav-icon">&#128666;</span> Deliveries
+            </a>
+            <a href="{{ url_for('manager_shipments') }}"
+               class="{{ 'active' if request.endpoint == 'manager_shipments' else '' }}">
+                <span class="nav-icon">&#128229;</span> Incoming Stock
+            </a>
+        {% elif session.role == 'worker' %}
+            <a href="{{ url_for('worker_tasks') }}"
+               class="{{ 'active' if request.endpoint == 'worker_tasks' else '' }}">
+                <span class="nav-icon">&#128203;</span> My Tasks
+            </a>
+            <a href="{{ url_for('worker_warehouse') }}"
+               class="{{ 'active' if request.endpoint == 'worker_warehouse' else '' }}">
+                <span class="nav-icon">&#127981;</span> Warehouse Map
+            </a>
+        {% elif session.role == 'driver' %}
+            <a href="{{ url_for('driver_deliveries') }}"
+               class="{{ 'active' if request.endpoint == 'driver_deliveries' else '' }}">
+                <span class="nav-icon">&#128666;</span> My Deliveries
+            </a>
+        {% endif %}
+    </nav>
+    <div class="sidebar-footer">
+        <a href="{{ url_for('logout') }}">&#8617; Logout</a>
+    </div>
+</aside>
+
+<div class="main">
+    <header class="page-header">
+        <h1>{% block page_title %}{% endblock %}</h1>
+        <div>
+            {% if notifs is defined and notifs %}
+                <span>&#128276; <span class="notif-count">{{ notifs | length }}</span></span>
+            {% endif %}
+        </div>
+    </header>
+    <div class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+</div>
+</body>
+</html>

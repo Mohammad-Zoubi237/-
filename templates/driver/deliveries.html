@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}My Deliveries — SWDMS{% endblock %}
+{% block page_title %}My Deliveries{% endblock %}
+
+{% block content %}
+{% if not shipments %}
+    <div class="card">
+        <p class="text-muted">No deliveries assigned to you yet.</p>
+    </div>
+{% else %}
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Shipment #</th>
+                        <th>Order #</th>
+                        <th>Tracking</th>
+                        <th>Destination</th>
+                        <th>Value</th>
+                        <th>Dispatched</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in shipments %}
+                    <tr>
+                        <td><strong>#{{ s['id'] }}</strong></td>
+                        <td>#{{ s['order_id'] }}</td>
+                        <td style="font-family:monospace;font-size:0.78rem;">{{ s['tracking_number'] }}</td>
+                        <td style="max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                            {{ s['shipping_address'] }}
+                        </td>
+                        <td>&#8362;{{ '%.2f' % s['total_amount'] }}</td>
+                        <td class="text-muted">{{ s['dispatched_at'][:10] if s['dispatched_at'] else '—' }}</td>
+                        <td>{{ s['status'] | badge | safe }}</td>
+                        <td style="white-space:nowrap;">
+                            <a href="{{ url_for('driver_route', shipment_id=s['id']) }}"
+                               class="btn btn-outline btn-sm">Route</a>
+                            {% if s['status'] == 'In Transit' %}
+                                <a href="{{ url_for('driver_confirm', shipment_id=s['id']) }}"
+                                   class="btn btn-success btn-sm" style="margin-left:4px;">Confirm</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

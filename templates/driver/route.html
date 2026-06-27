@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Delivery Route — SWDMS{% endblock %}
+{% block page_title %}Delivery Route — Shipment #{{ shipment['id'] }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:18px;">
+    <a href="{{ url_for('driver_deliveries') }}" class="btn btn-secondary btn-sm">&larr; Back</a>
+</div>
+
+<div class="card" style="margin-bottom:18px;">
+    <h2>Shipment Info</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:0.85rem;">
+        <div><span class="text-muted">Tracking:</span> <strong style="font-family:monospace;">{{ shipment['tracking_number'] }}</strong></div>
+        <div><span class="text-muted">Status:</span> {{ shipment['status'] | badge | safe }}</div>
+        <div><span class="text-muted">Order #:</span> {{ shipment['order_id'] }}</div>
+        <div><span class="text-muted">Est. delivery:</span> ~45 minutes</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Route</h2>
+    <div class="route-steps">
+        {% for stop in stops %}
+        <div class="route-step">
+            <div class="step-num">{{ stop.step }}</div>
+            <div class="step-info">
+                <div class="s-loc">{{ stop.location }}</div>
+                <div class="s-action">{{ stop.action }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% if shipment['status'] == 'In Transit' %}
+<div style="margin-top:8px;">
+    <a href="{{ url_for('driver_confirm', shipment_id=shipment['id']) }}"
+       class="btn btn-success">Confirm Delivery</a>
+</div>
+{% endif %}
+{% endblock %}

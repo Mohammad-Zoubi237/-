@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Orders — SWDMS{% endblock %}
+{% block page_title %}All Orders{% endblock %}
+
+{% block content %}
+<div class="card">
+    {% if not orders %}
+        <p class="text-muted">No orders yet.</p>
+    {% else %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in orders %}
+                    <tr>
+                        <td><strong>#{{ o['id'] }}</strong></td>
+                        <td>{{ o['customer_name'] }}</td>
+                        <td class="text-muted">{{ o['created_at'][:10] }}</td>
+                        <td>{{ o['item_count'] }}</td>
+                        <td>&#8362;{{ '%.2f' % o['total_amount'] }}</td>
+                        <td>{{ o['status'] | badge | safe }}</td>
+                        <td style="white-space:nowrap;">
+                            {% if o['status'] == 'Pending' %}
+                                <form method="POST"
+                                      action="{{ url_for('manager_validate_order', order_id=o['id']) }}"
+                                      class="inline-form">
+                                    <button class="btn btn-success btn-sm">Validate</button>
+                                </form>
+                            {% endif %}
+                            <form method="POST"
+                                  action="{{ url_for('manager_order_status', order_id=o['id']) }}"
+                                  class="inline-form" style="display:inline-flex;gap:4px;margin-left:4px;">
+                                <select name="status"
+                                        style="padding:4px 6px;border:1px solid #d1d5db;border-radius:5px;font-size:0.75rem;">
+                                    {% for s in ['Pending','Validated','Packed','Delivered','Cancelled'] %}
+                                        <option value="{{ s }}" {{ 'selected' if o['status'] == s else '' }}>{{ s }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button class="btn btn-secondary btn-sm">Set</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

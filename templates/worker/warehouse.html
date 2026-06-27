@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Warehouse Map — SWDMS{% endblock %}
+{% block page_title %}Warehouse Map{% endblock %}
+
+{% block content %}
+<div class="zone-grid">
+    {% for z in zones %}
+    <div class="zone-card">
+        <div class="zone-id">{{ z['zone'] }}</div>
+        <div class="zone-cat">{{ z['category'] }}</div>
+        <div class="zone-stat">{{ z['item_types'] }} SKU(s) &middot; {{ z['total_stock'] }} units</div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h2>All Products</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Barcode</th>
+                    <th>Size</th>
+                    <th>Color</th>
+                    <th>Stock</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td>{{ p['name'] }}</td>
+                    <td>{{ p['category'] }}</td>
+                    <td style="font-family:monospace;font-size:0.78rem;">{{ p['barcode'] }}</td>
+                    <td>{{ p['size'] }}</td>
+                    <td>{{ p['color'] }}</td>
+                    <td>
+                        <span style="color: {{ '#dc2626' if p['stock'] < 5 else '#059669' }};font-weight:600;">
+                            {{ p['stock'] }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

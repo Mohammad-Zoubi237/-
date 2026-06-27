@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Incoming Stock — SWDMS{% endblock %}
+{% block page_title %}Incoming Stock{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Register Incoming Shipment</h2>
+    <form method="POST" action="{{ url_for('manager_shipments') }}">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Supplier Name</label>
+                <input type="text" name="supplier_name" placeholder="Supplier Co.">
+            </div>
+            <div class="form-group">
+                <label>Product</label>
+                <select name="product_id" required>
+                    <option value="">Select product</option>
+                    {% for p in products %}
+                        <option value="{{ p['id'] }}">{{ p['name'] }} ({{ p['category'] }}) — stock: {{ p['stock'] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Quantity</label>
+                <input type="number" name="quantity" min="1" required placeholder="0">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Register</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Recent Incoming Shipments</h2>
+    {% if not incoming %}
+        <p class="text-muted">No incoming shipments registered yet.</p>
+    {% else %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Supplier</th>
+                        <th>Product</th>
+                        <th>Qty</th>
+                        <th>Registered by</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in incoming %}
+                    <tr>
+                        <td>#{{ i['id'] }}</td>
+                        <td>{{ i['supplier_name'] }}</td>
+                        <td>{{ i['product_name'] }}</td>
+                        <td><strong>+{{ i['quantity'] }}</strong></td>
+                        <td>{{ i['by_name'] or '—' }}</td>
+                        <td class="text-muted">{{ i['received_at'][:10] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

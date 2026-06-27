@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Browse Products — SWDMS{% endblock %}
+{% block page_title %}Browse Products{% endblock %}
+
+{% block content %}
+<div class="filter-bar">
+    <a href="{{ url_for('customer_products') }}"
+       class="{{ 'active' if not selected_category else '' }}">All</a>
+    {% for cat in categories %}
+        <a href="{{ url_for('customer_products', category=cat) }}"
+           class="{{ 'active' if selected_category == cat else '' }}">{{ cat }}</a>
+    {% endfor %}
+</div>
+
+{% if not products %}
+    <p class="text-muted">No products found.</p>
+{% else %}
+    <div class="products-grid">
+        {% for p in products %}
+        <div class="product-card">
+            <div class="p-name">{{ p['name'] }}</div>
+            <div class="p-price">&#8362;{{ '%.2f' % p['price'] }}</div>
+            <div class="p-meta">{{ p['category'] }} &middot; {{ p['size'] }} &middot; {{ p['color'] }}</div>
+            <div class="p-stock {% if p['stock'] < 5 %}low{% endif %}">
+                {% if p['stock'] == 0 %}Out of stock
+                {% elif p['stock'] < 5 %}Only {{ p['stock'] }} left
+                {% else %}In stock ({{ p['stock'] }})
+                {% endif %}
+            </div>
+            {% if p['stock'] > 0 %}
+            <form method="POST" action="{{ url_for('customer_add_to_cart') }}" class="mt-8">
+                <input type="hidden" name="product_id" value="{{ p['id'] }}">
+                <input type="hidden" name="category" value="{{ selected_category }}">
+                <div style="display:flex;gap:6px;align-items:center;">
+                    <input type="number" name="quantity" value="1" min="1" max="{{ p['stock'] }}"
+                           style="width:60px;padding:5px 8px;border:1px solid #d1d5db;border-radius:5px;font-size:0.82rem;">
+                    <button type="submit" class="btn btn-primary btn-sm">Add to cart</button>
+                </div>
+            </form>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}
